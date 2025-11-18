@@ -1,0 +1,69 @@
+# eBay Scraper Configuration
+
+search:
+  # Search keywords (required)
+  keywords: ""
+
+  # eBay category ID (optional)
+  # Find category IDs at: https://pages.ebay.com/sellerinformation/news/categorychanges.html
+  category_id: null
+
+  # Price range (optional)
+  min_price: null
+  max_price: null
+
+  # Item condition filter (optional)
+  # Options: New, Used, Open Box, Certified Refurbished, Seller Refurbished, For Parts
+  condition: null  # Can be a single value or list: ["New", "Used"]
+
+  # Listing type filter
+  # Options: All, Auction, BuyItNow, AcceptsOffers
+  listing_type: "All"
+
+  # Sort order
+  # Options: BestMatch, EndingSoonest, NewlyListed, PriceLowHigh, PriceHighLow
+  sort_order: "BestMatch"
+
+  # Search completed/sold listings
+  sold_items: false
+
+  # Free shipping only
+  free_shipping: false
+
+  # Seller location (optional)
+  location: null
+
+  # Maximum pages to scrape
+  max_pages: 5
+
+  # Items per page (eBay default is 60)
+  items_per_page: 60
+
+scraper:
+  # Delay between requests (seconds)
+  min_delay: 2.0
+  max_delay: 4.0
+
+  # Retry settings
+  max_retries: 3
+  timeout: 30
+
+  # Fetch additional details for each listing (slower but more data)
+  fetch_details: false
+
+output:
+  # Output directory for saved files
+  directory: "output"
+
+  # Output format: csv, json, or both
+  format: "both"
+
+  # Show analysis summary after scraping
+  analyze: true
+
+logging:
+  # Logging level: DEBUG, INFO, WARNING, ERROR
+  level: "INFO"
+
+  # Log file path (optional, null for console only)
+  file: null
