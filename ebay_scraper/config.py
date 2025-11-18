@@ -1,11 +1,24 @@
 """Configuration handling for eBay scraper."""
 
+import os
 import yaml
 import logging
 from pathlib import Path
 from typing import Any, Optional
 
 from .models import SearchConfig, ListingType, SortOrder
+
+
+def get_api_credentials() -> dict:
+    """Get API credentials from environment or config.
+
+    Returns:
+        Dictionary with API credentials
+    """
+    return {
+        "app_id": os.getenv("EBAY_APP_ID"),
+        "sandbox": os.getenv("EBAY_SANDBOX", "false").lower() == "true",
+    }
 
 
 def load_config(config_path: str) -> dict:
@@ -156,6 +169,14 @@ def get_default_config() -> dict:
         Default configuration dictionary
     """
     return {
+        "api": {
+            "app_id": None,  # Set via EBAY_APP_ID env var or here
+            "sandbox": False,
+            "timeout": 30,
+            "max_retries": 3,
+            "cache_enabled": True,
+            "cache_ttl_minutes": 30,
+        },
         "search": {
             "keywords": "",
             "category_id": None,
@@ -168,14 +189,12 @@ def get_default_config() -> dict:
             "free_shipping": False,
             "location": None,
             "max_pages": 5,
-            "items_per_page": 60,
+            "entries_per_page": 100,  # API supports up to 100
         },
-        "scraper": {
-            "min_delay": 2.0,
-            "max_delay": 4.0,
-            "max_retries": 3,
-            "timeout": 30,
-            "fetch_details": False,
+        "filter": {
+            "min_seller_rating": None,  # e.g., 95.0
+            "max_total_price": None,
+            "min_total_price": None,
         },
         "output": {
             "directory": "output",

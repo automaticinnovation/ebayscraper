@@ -240,6 +240,65 @@ class OutputHandler:
         )
         return filtered
 
+    def filter_by_seller_rating(
+        self,
+        listings: list[EbayListing],
+        min_rating: float
+    ) -> list[EbayListing]:
+        """Filter listings by minimum seller rating.
+
+        Args:
+            listings: List of listings to filter
+            min_rating: Minimum seller rating percentage (e.g., 95.0)
+
+        Returns:
+            Filtered list of listings
+        """
+        filtered = [
+            listing for listing in listings
+            if listing.matches_seller_rating(min_rating)
+        ]
+
+        self.logger.info(
+            f"Seller rating filter (>={min_rating}%): {len(listings)} -> {len(filtered)} listings"
+        )
+        return filtered
+
+    def filter_listings(
+        self,
+        listings: list[EbayListing],
+        max_price: Optional[float] = None,
+        min_price: Optional[float] = None,
+        min_seller_rating: Optional[float] = None,
+        include_shipping: bool = True
+    ) -> list[EbayListing]:
+        """Apply multiple filters to listings.
+
+        Args:
+            listings: List of listings to filter
+            max_price: Maximum price filter
+            min_price: Minimum price filter
+            min_seller_rating: Minimum seller rating percentage
+            include_shipping: Whether to include shipping in price comparison
+
+        Returns:
+            Filtered list of listings
+        """
+        filtered = listings
+
+        if max_price is not None or min_price is not None:
+            filtered = self.filter_by_price(
+                filtered,
+                max_price=max_price,
+                min_price=min_price,
+                include_shipping=include_shipping
+            )
+
+        if min_seller_rating is not None:
+            filtered = self.filter_by_seller_rating(filtered, min_seller_rating)
+
+        return filtered
+
 
 class DataAnalyzer:
     """Analyzer for listing data statistics."""
@@ -357,5 +416,79 @@ class DataAnalyzer:
             print("\nTop Sellers:")
             for seller, count in analysis["top_sellers"].items():
                 print(f"  {seller}: {count} listings")
+
+        print("\n" + "=" * 50)
+
+    def compare_with_sold(
+        self,
+        current_listings: list[EbayListing],
+        sold_listings: list[EbayListing]
+    ) -> dict:
+        """Compare current listings with sold listings for pricing insights.
+
+        Args:
+            current_listings: List of currently active listings
+            sold_listings: List of sold/completed listings
+
+        Returns:
+            Dictionary with comparison results
+        """
+        if not current_listings or not sold_listings:
+            return {"error": "Need both current and sold listings for comparison"}
+
+        current_prices = [l.total_price() for l in current_listings]
+        sold_prices = [l.total_price() for l in sold_listings]
+
+        current_avg = sum(current_prices) / len(current_prices)
+        sold_avg = sum(sold_prices) / len(sold_prices)
+
+        price_diff = current_avg - sold_avg
+        price_diff_percent = (price_diff / sold_avg * 100) if sold_avg > 0 else 0
+
+        return {
+            "current_listings": len(current_listings),
+            "sold_listings": len(sold_listings),
+            "current_avg_price": current_avg,
+            "sold_avg_price": sold_avg,
+            "price_difference": price_diff,
+            "price_difference_percent": price_diff_percent,
+            "current_median": sorted(current_prices)[len(current_prices) // 2],
+            "sold_median": sorted(sold_prices)[len(sold_prices) // 2],
+            "market_trend": "Higher" if price_diff > 0 else "Lower" if price_diff < 0 else "Same",
+        }
+
+    def print_comparison(self, comparison: dict) -> None:
+        """Print formatted comparison summary.
+
+        Args:
+            comparison: Comparison dictionary from compare_with_sold()
+        """
+        if "error" in comparison:
+            print(f"\nComparison Error: {comparison['error']}")
+            return
+
+        print("\n" + "=" * 50)
+        print("      CURRENT vs SOLD LISTINGS COMPARISON")
+        print("=" * 50)
+
+        print(f"\nCurrent Listings: {comparison['current_listings']}")
+        print(f"Sold Listings: {comparison['sold_listings']}")
+
+        print(f"\nCurrent Average Price: ${comparison['current_avg_price']:.2f}")
+        print(f"Sold Average Price: ${comparison['sold_avg_price']:.2f}")
+
+        print(f"\nCurrent Median: ${comparison['current_median']:.2f}")
+        print(f"Sold Median: ${comparison['sold_median']:.2f}")
+
+        diff = comparison['price_difference']
+        diff_pct = comparison['price_difference_percent']
+        trend = comparison['market_trend']
+
+        if diff > 0:
+            print(f"\nPrice Difference: +${diff:.2f} (+{diff_pct:.1f}%)")
+        else:
+            print(f"\nPrice Difference: ${diff:.2f} ({diff_pct:.1f}%)")
+
+        print(f"Market Trend: Current prices are {trend} than sold prices")
 
         print("\n" + "=" * 50)

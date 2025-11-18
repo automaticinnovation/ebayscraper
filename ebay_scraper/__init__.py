@@ -1,10 +1,25 @@
-"""eBay Scraper - A configurable tool to scrape eBay listings."""
+"""eBay Scraper - A tool to search eBay listings using the Finding API."""
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 __author__ = "eBay Scraper Bot"
 
-from .models import EbayListing, SearchConfig
-from .scraper import EbayScraper
-from .output import OutputHandler
+from .models import EbayListing, SearchConfig, ListingType, SortOrder
+from .api_client import EbayFindingAPI, EbayAPIError, RateLimitExceeded, InvalidCredentials
+from .output import OutputHandler, DataAnalyzer
 
-__all__ = ["EbayListing", "SearchConfig", "EbayScraper", "OutputHandler"]
+# Keep scraper for backward compatibility
+from .scraper import EbayScraper
+
+__all__ = [
+    "EbayListing",
+    "SearchConfig",
+    "ListingType",
+    "SortOrder",
+    "EbayFindingAPI",
+    "EbayAPIError",
+    "RateLimitExceeded",
+    "InvalidCredentials",
+    "EbayScraper",
+    "OutputHandler",
+    "DataAnalyzer",
+]

@@ -1,5 +1,29 @@
-# eBay Scraper Configuration
+# eBay Finding API Search Tool Configuration
 
+# API Settings
+api:
+  # eBay Application ID (App ID)
+  # Get yours at: https://developer.ebay.com/
+  # Can also be set via EBAY_APP_ID environment variable
+  app_id: null
+
+  # Use eBay sandbox environment for testing
+  # Can also be set via EBAY_SANDBOX=true environment variable
+  sandbox: false
+
+  # Request timeout in seconds
+  timeout: 30
+
+  # Maximum retry attempts for failed requests
+  max_retries: 3
+
+  # Enable response caching to avoid redundant API calls
+  cache_enabled: true
+
+  # Cache time-to-live in minutes
+  cache_ttl_minutes: 30
+
+# Search Parameters
 search:
   # Search keywords (required)
   keywords: ""
@@ -13,7 +37,7 @@ search:
   max_price: null
 
   # Item condition filter (optional)
-  # Options: New, Used, Open Box, Certified Refurbished, Seller Refurbished, For Parts
+  # Options: New, Used, Open box, Certified refurbished, Seller refurbished, For parts or not working
   condition: null  # Can be a single value or list: ["New", "Used"]
 
   # Listing type filter
@@ -24,33 +48,34 @@ search:
   # Options: BestMatch, EndingSoonest, NewlyListed, PriceLowHigh, PriceHighLow
   sort_order: "BestMatch"
 
-  # Search completed/sold listings
+  # Search completed/sold listings for price research
   sold_items: false
 
   # Free shipping only
   free_shipping: false
 
-  # Seller location (optional)
+  # Seller location filter (country code, e.g., US, UK, DE)
   location: null
 
-  # Maximum pages to scrape
+  # Maximum pages to retrieve (up to 100 items per page)
   max_pages: 5
 
-  # Items per page (eBay default is 60)
-  items_per_page: 60
+  # Items per page (max 100 for Finding API)
+  entries_per_page: 100
 
-scraper:
-  # Delay between requests (seconds)
-  min_delay: 2.0
-  max_delay: 4.0
+# Post-Retrieval Filters
+# These filters are applied after results are retrieved
+filter:
+  # Minimum seller positive feedback percentage (e.g., 95.0)
+  min_seller_rating: null
 
-  # Retry settings
-  max_retries: 3
-  timeout: 30
+  # Maximum total price (including shipping)
+  max_total_price: null
 
-  # Fetch additional details for each listing (slower but more data)
-  fetch_details: false
+  # Minimum total price (including shipping)
+  min_total_price: null
 
+# Output Settings
 output:
   # Output directory for saved files
   directory: "output"
@@ -58,9 +83,10 @@ output:
   # Output format: csv, json, or both
   format: "both"
 
-  # Show analysis summary after scraping
+  # Show analysis summary after search
   analyze: true
 
+# Logging Settings
 logging:
   # Logging level: DEBUG, INFO, WARNING, ERROR
   level: "INFO"

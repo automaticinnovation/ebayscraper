@@ -150,6 +150,19 @@ class EbayListing:
     watchers: Optional[int] = None
     scraped_at: str = field(default_factory=lambda: datetime.now().isoformat())
 
+    def matches_seller_rating(self, min_rating: float) -> bool:
+        """Check if seller meets minimum rating threshold.
+
+        Args:
+            min_rating: Minimum acceptable seller rating percentage
+
+        Returns:
+            True if seller rating meets or exceeds threshold
+        """
+        if self.seller_feedback_percent is None:
+            return True  # Unknown rating, include by default
+        return self.seller_feedback_percent >= min_rating
+
     def to_dict(self) -> dict:
         """Convert listing to dictionary."""
         data = asdict(self)
